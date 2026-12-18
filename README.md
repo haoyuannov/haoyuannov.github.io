@@ -9,7 +9,7 @@
 - 首屏资源约 109 KB（含字体与纹理），无外部请求
 - 声音默认开启：不播放任何背景音，首次点击/轻触/按键即解锁音频，点击脉冲自带合成音效
 
-部署地址：<https://d.mom/>（仓库根目录 `CNAME` 指向 `d.mom`）
+部署地址：<https://d.mom/>
 
 ---
 
@@ -123,12 +123,4 @@ python -m http.server 4173
 
 ## 部署
 
-仓库本身就是 GitHub Pages 站点（自定义域名 `d.mom`）：推送到 `main` 分支根目录即可，无需 Actions 或构建产物。
-
-```bash
-git add .
-git commit -m "feat: redesign opening ignition animation, drop sound toggle and hint, sound on by default"
-git push origin main
-```
-
-如果 Pages 尚未启用，在仓库 **Settings → Pages** 中选择 **Deploy from a branch → main / (root)** 保存即可。
+GitHub Pages 站点
