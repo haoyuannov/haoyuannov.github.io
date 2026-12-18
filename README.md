@@ -8,7 +8,7 @@
 - 零依赖、零构建：原生 HTML / CSS / JavaScript，矢量字形，字体与纹理本地加载
 - 首屏资源约 120 KB（含字体与纹理），无外部请求
 
-线上地址：<https://haoyuannov.github.io/>
+部署地址：<https://haoyuannov.github.io/>
 
 ---
 
