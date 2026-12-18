@@ -32,6 +32,10 @@
     tilt: $("#stageTilt"),
     orb: $("#orb"),
     sigilEmber: $("#sigilEmber"),
+    sigilBowl: $("#sigilBowl"),
+    sigilStem: $("#sigilStem"),
+    sigilSeed: $("#sigilSeed"),
+    sigilSheenBurst: $("#sigilSheenBurst"),
     dots: {
       aBack: $('[data-dot="a-back"]'),
       aFront: $('[data-dot="a-front"]'),
@@ -375,8 +379,39 @@
     window.setTimeout(() => wave.remove(), 1700);
   }
 
+  let sigilSheenAnim = null;
+
+  function playSigilSheen(duration = 1100) {
+    if (!dom.sigilSheenBurst || reduced) return;
+    if (sigilSheenAnim) {
+      try {
+        sigilSheenAnim.cancel();
+      } catch (_) {
+        /* noop */
+      }
+    }
+    const anim = dom.sigilSheenBurst.animate(
+      [
+        { transform: "translateX(-880px)", opacity: 0 },
+        { transform: "translateX(-260px)", opacity: 1, offset: 0.22 },
+        { transform: "translateX(1350px)", opacity: 0.9, offset: 0.72 },
+        { transform: "translateX(1640px)", opacity: 0 },
+      ],
+      { duration, easing: "cubic-bezier(0.25, 0.5, 0.25, 1)" }
+    );
+    sigilSheenAnim = anim;
+    anim.onfinish = () => {
+      if (sigilSheenAnim === anim) sigilSheenAnim = null;
+      try {
+        anim.cancel();
+      } catch (_) {
+        /* noop */
+      }
+    };
+  }
+
   function triggerPulse(x, y, strength = 1, opts = {}) {
-    const { wave = true, sound = true, dustBurst = true } = opts;
+    const { wave = true, sound = true, dustBurst = true, sheen = true } = opts;
     if (reduced) {
       motion.pulse = Math.max(motion.pulse, 0.55 * strength);
       return;
@@ -384,6 +419,7 @@
     motion.pulse = clamp(Math.max(motion.pulse, 0.3) + 0.82 * strength, 0, 1.15);
     if (wave) spawnShockwave(x, y, strength);
     if (dustBurst && strength > 0.5) dust.burst(x, y, strength);
+    if (sheen) playSigilSheen(1100);
     if (sound) {
       motion.pulseCount += 1;
       audio.pulse(strength);
@@ -445,11 +481,30 @@
     root.style.setProperty("--orbit-y", `${(-sy * 9).toFixed(2)}px`);
     if (!reduced) updateDots(motion.orbitAngle);
 
-    // Ember D rim: a 24s ember sweep, inherited from the old orb rim
+    // Cinder D: a 24s ember sweep around the rims
     if (!reduced) {
       const sigilRot = (t * 15) % 360;
-      dom.sigilEmber.setAttribute("gradientTransform", `rotate(${sigilRot.toFixed(2)} 775 750)`);
+      dom.sigilEmber.setAttribute("gradientTransform", `rotate(${sigilRot.toFixed(2)} 500 500)`);
     }
+
+    // Cinder D: bowl and stem slide against each other for a layered, kinetic relief
+    const bowlDX = reduced ? 0 : sx * 7;
+    const bowlDY = reduced ? 0 : sy * 4;
+    const stemDX = reduced ? 0 : -sx * 6;
+    const stemDY = reduced ? 0 : -sy * 3;
+    dom.sigilBowl.setAttribute("transform", `translate(${bowlDX.toFixed(2)} ${bowlDY.toFixed(2)})`);
+    dom.sigilStem.setAttribute("transform", `translate(${stemDX.toFixed(2)} ${stemDY.toFixed(2)})`);
+
+    // The flame seed wakes when the intro locks in, then drifts toward the pointer
+    const seedGrow = reduced ? 1 : Math.max(0, 1 - extra);
+    const seedScale = seedGrow * (1 + pulse * 0.3) * (reduced ? 1 : 1 + Math.sin(t * 1.15) * 0.04);
+    const seedX = 566 + (reduced ? 0 : sx * 44 + Math.sin(t * 0.6) * 6);
+    const seedY = 486 + (reduced ? 0 : sy * 54 + Math.cos(t * 0.52) * 7);
+    const seedRot = 16 + (reduced ? 0 : sx * 24 + Math.sin(t * 0.7) * 5);
+    dom.sigilSeed.setAttribute(
+      "transform",
+      `translate(${seedX.toFixed(1)} ${seedY.toFixed(1)}) rotate(${seedRot.toFixed(1)}) scale(${seedScale.toFixed(3)})`
+    );
   }
 
   function updateCursor(dt) {
@@ -500,7 +555,8 @@
     const rect = dom.orb.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    triggerPulse(cx, cy, 0.42, { sound: false, dustBurst: false });
+    triggerPulse(cx, cy, 0.42, { sound: false, dustBurst: false, sheen: false });
+    playSigilSheen(1350);
     if (audio.ctx) audio.chime([0, 2, 4, 7], 0.02, 0.03, 2.4);
   }
 
@@ -634,6 +690,11 @@
       },
       { passive: true }
     );
+
+    // Extra unlock attempts on touch-end / click cover browsers that only treat
+    // the completed tap (not pointerdown) as a Web Audio activation gesture.
+    document.addEventListener("touchend", () => audio.unlock(), { passive: true });
+    document.addEventListener("click", () => audio.unlock(), { passive: true });
 
     const releasePointer = (e) => {
       pointer.down = false;
