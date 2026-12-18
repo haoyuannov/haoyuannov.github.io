@@ -291,23 +291,6 @@ button {
     drop-shadow(0 0 22px rgba(255, 96, 36, 0.22));
 }
 
-.sigil-seed {
-  filter:
-    drop-shadow(0 0 6px rgba(255, 146, 78, 0.75))
-    drop-shadow(0 0 18px rgba(255, 96, 36, 0.45));
-}
-
-.sigil-sheen {
-  opacity: 0;
-  transform: translateX(-820px);
-  animation: sigilSweep 9.5s cubic-bezier(0.3, 0.1, 0.2, 1) 3.2s infinite;
-  will-change: transform, opacity;
-}
-
-.sigil-sheen-burst {
-  opacity: 0;
-}
-
 .bloom {
   position: absolute;
   left: 55.48%;
@@ -329,9 +312,10 @@ button {
   pointer-events: none;
 }
 
-/* Intro — the flame outline traces itself, the liquid fills in, the seed wakes.
+/* Intro — the ember outline traces itself, the core fills in, orbits draw around it.
    Every rule is scoped to .is-intro + .is-ambient so the settled state is untouched. */
-.js.is-intro .sigil-fill {
+.js.is-intro .sigil-core,
+.js.is-intro .sigil-heat {
   opacity: 0;
 }
 
@@ -355,18 +339,20 @@ button {
   animation: none;
 }
 
-.js.is-intro .sigil-sheen,
-.js.is-intro .sigil-sheen-burst {
-  opacity: 0;
+.js.is-intro.is-ambient .sigil-rim {
+  animation: sigilDraw 1.35s cubic-bezier(0.33, 0.08, 0.2, 1) 0.12s forwards;
 }
 
-.js.is-intro.is-ambient .sigil-fill {
-  animation: sigilFill 1s cubic-bezier(0.22, 1, 0.36, 1) var(--fill-delay, 0.75s) forwards;
-}
-
-.js.is-intro.is-ambient .sigil-rim,
 .js.is-intro.is-ambient .sigil-edge {
-  animation: sigilDraw 1.45s cubic-bezier(0.33, 0.08, 0.2, 1) var(--draw-delay, 0.12s) forwards;
+  animation: sigilDraw 1.45s cubic-bezier(0.33, 0.08, 0.2, 1) 0.18s forwards;
+}
+
+.js.is-intro.is-ambient .sigil-core {
+  animation: sigilFill 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.js.is-intro.is-ambient .sigil-heat {
+  animation: sigilFill 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.82s forwards;
 }
 
 .js.is-intro.is-ambient .orb__halo {
@@ -736,13 +722,6 @@ button {
   to { stroke-dashoffset: 0; }
 }
 
-@keyframes sigilSweep {
-  0% { transform: translateX(-820px); opacity: 0; }
-  7% { opacity: 0.9; }
-  40% { transform: translateX(1560px); opacity: 0.9; }
-  43%, 100% { transform: translateX(1560px); opacity: 0; }
-}
-
 @keyframes dashFlow {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -260; }
@@ -887,12 +866,9 @@ button {
     animation: none !important;
   }
 
-  .js.is-intro .sigil-fill {
+  .js.is-intro .sigil-core,
+  .js.is-intro .sigil-heat {
     opacity: 1 !important;
-  }
-
-  .sigil-sheen {
-    display: none;
   }
 
   .js.is-intro .sigil-rim,
