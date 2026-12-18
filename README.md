@@ -8,7 +8,7 @@
 - 零依赖、零构建：原生 HTML / CSS / JavaScript，矢量字形，字体与纹理本地加载
 - 首屏资源约 120 KB（含字体与纹理），无外部请求
 
-部署地址：<https://haoyuannov.github.io/>
+部署地址：<https://d.mom/>（仓库根目录 `CNAME` 指向 `d.mom`）
 
 ---
 
@@ -108,7 +108,7 @@ python -m http.server 4173
 
 ## 部署
 
-仓库本身就是 GitHub Pages 站点：推送到 `main` 分支根目录即可，无需 Actions 或构建产物。
+仓库本身就是 GitHub Pages 站点（自定义域名 `d.mom`）：推送到 `main` 分支根目录即可，无需 Actions 或构建产物。
 
 ```bash
 git add .
