@@ -4,7 +4,7 @@
    01. Tokens & reset
    02. Atmosphere (background, aurora, dust, grain, vignette)
    03. Orbit system
-   04. Letter stage (chrome D, eclipse, bloom, reveal)
+   04. Letter stage (chrome D, ember D, bloom, reveal)
    05. Interface (seal, sound, hint, replay)
    06. Cursor, shockwaves, accessibility
    07. Motion & responsive rules
@@ -288,7 +288,7 @@ button {
   overflow: visible;
 }
 
-/* Eclipse. It sits behind the D and is glimpsed through its counter. */
+/* Ember D. It takes the orb's exact slot behind the letter and inherits its halo. */
 .orb {
   position: absolute;
   left: 55.48%;
@@ -301,16 +301,11 @@ button {
   will-change: transform;
 }
 
-.orb__halo,
-.orb__rim,
-.orb__core,
-.orb__edge {
-  position: absolute;
-  border-radius: 50%;
-}
-
+/* Unchanged halo: same colour, strength, blur and opacity as the original orb. */
 .orb__halo {
+  position: absolute;
   inset: -58%;
+  border-radius: 50%;
   background: radial-gradient(
     circle,
     rgba(255, 118, 52, 0.62) 0%,
@@ -322,38 +317,15 @@ button {
   animation: haloBreath 6.5s ease-in-out infinite alternate;
 }
 
-.orb__rim {
+.orb__glyph {
+  position: absolute;
   inset: 0;
-  background: conic-gradient(
-    from 210deg,
-    #ffd8a8 0%,
-    #ff813d 11%,
-    #ff3d00 23%,
-    #b52800 35%,
-    #ffb26b 47%,
-    #fff3dc 54%,
-    #ff6a2a 65%,
-    #7f1700 79%,
-    #ffb97c 91%,
-    #ffd8a8 100%
-  );
-  filter: blur(1.2px) saturate(1.15);
-  animation: orbSpin 24s linear infinite;
-  will-change: transform;
-}
-
-.orb__core {
-  inset: 2.3%;
-  background: radial-gradient(circle at 35% 29%, #2e1c13 0%, #160e09 25%, #080605 53%, #040303 100%);
-  box-shadow:
-    inset 0 0 46px rgba(255, 98, 38, 0.34),
-    inset -10px -12px 34px rgba(255, 136, 66, 0.2);
-}
-
-.orb__edge {
-  inset: 2.3%;
-  border: 2.5px solid rgba(255, 200, 140, 0.3);
-  filter: blur(0.6px);
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter:
+    drop-shadow(0 0 8px rgba(255, 106, 42, 0.45))
+    drop-shadow(0 0 22px rgba(255, 96, 36, 0.22));
 }
 
 .bloom {
@@ -853,11 +825,6 @@ button {
   to { opacity: 1; transform: scale(1.08); }
 }
 
-@keyframes orbSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 @keyframes dashFlow {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: -260; }
@@ -1026,7 +993,6 @@ button {
   .aurora::before,
   .aurora::after,
   .orb__halo,
-  .orb__rim,
   .orbit-ring--dash,
   .orbits--front path,
   .seal__dot,

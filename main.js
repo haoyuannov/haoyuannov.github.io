@@ -4,7 +4,7 @@
 
    01. Helpers & DOM
    02. DustField — drifting embers behind the letter
-   03. AmbientAudio — optional synthesised drone + pulse chimes
+   03. PulseAudio — click-triggered chimes only; silent while idle
    04. Motion, pointer & interaction
    05. Intro / replay choreography
    06. Boot
@@ -39,6 +39,7 @@
     echoCool: $("#echoCool"),
     chrome: $("#chrome"),
     spot: $("#spot"),
+    sigilEmber: $("#sigilEmber"),
     sheenBurst: $("#sheenBurst"),
     slats: $$(".slat-in"),
     dots: {
@@ -199,11 +200,14 @@
     }
   }
 
-  /* 03. AmbientAudio ------------------------------------------------------- */
+  /* 03. PulseAudio --------------------------------------------------------- */
+  // Silent while idle. The graph only holds a master gain and a compressor;
+  // every oscillator is created on demand by a click (pulse) or by the
+  // explicit Sound toggle. No drone, noise bed or shimmer runs in the background.
   const PENTATONIC = [0, 2, 4, 7, 9]; // D major pentatonic offsets from D5
   const D5 = 587.33;
 
-  class AmbientAudio {
+  class PulseAudio {
     constructor() {
       this.ctx = null;
       this.master = null;
@@ -221,7 +225,7 @@
         const gain = this.master.gain;
         gain.cancelScheduledValues(now);
         gain.setValueAtTime(Math.max(0.0001, gain.value), now);
-        gain.linearRampToValueAtTime(0.6, now + 0.9);
+        gain.linearRampToValueAtTime(0.6, now + 0.35);
         this.chime([0, 7, 12], 0.05, 0.032, 2.2);
         return true;
       } catch (err) {
@@ -264,84 +268,6 @@
       master.connect(comp);
       comp.connect(ctx.destination);
       this.master = master;
-
-      // Low, slowly breathing drone (D)
-      const droneFilter = ctx.createBiquadFilter();
-      droneFilter.type = "lowpass";
-      droneFilter.frequency.value = 270;
-      droneFilter.Q.value = 0.7;
-
-      const droneGain = ctx.createGain();
-      droneGain.gain.value = 0.22;
-      droneFilter.connect(droneGain);
-      droneGain.connect(master);
-
-      const voices = [
-        [73.42, "sine", 0.55],
-        [110.0, "triangle", 0.12],
-        [146.83, "sine", 0.1],
-        [220.0, "sine", 0.04],
-      ];
-      for (const [freq, type, level] of voices) {
-        const osc = ctx.createOscillator();
-        osc.type = type;
-        osc.frequency.value = freq;
-        const g = ctx.createGain();
-        g.gain.value = level;
-        osc.connect(g);
-        g.connect(droneFilter);
-        osc.start();
-      }
-
-      const filterLfo = ctx.createOscillator();
-      filterLfo.frequency.value = 0.055;
-      const filterLfoGain = ctx.createGain();
-      filterLfoGain.gain.value = 90;
-      filterLfo.connect(filterLfoGain);
-      filterLfoGain.connect(droneFilter.frequency);
-      filterLfo.start();
-
-      // Filtered air
-      const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < data.length; i += 1) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;
-        data[i] = last * 3.2;
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = noiseBuffer;
-      noise.loop = true;
-      const band = ctx.createBiquadFilter();
-      band.type = "bandpass";
-      band.frequency.value = 760;
-      band.Q.value = 0.55;
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.value = 0.055;
-      noise.connect(band);
-      band.connect(noiseGain);
-      noiseGain.connect(master);
-      noise.start();
-
-      // Glassy upper shimmer with a slow tremolo
-      const shimmerGain = ctx.createGain();
-      shimmerGain.gain.value = 0.011;
-      shimmerGain.connect(master);
-      for (const freq of [D5, 880.0 * 0.998]) {
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = freq;
-        osc.connect(shimmerGain);
-        osc.start();
-      }
-      const trem = ctx.createOscillator();
-      trem.frequency.value = 0.085;
-      const tremGain = ctx.createGain();
-      tremGain.gain.value = 0.007;
-      trem.connect(tremGain);
-      tremGain.connect(shimmerGain.gain);
-      trem.start();
     }
 
     chime(offsets, delay, level, decay = 1.8) {
@@ -409,7 +335,7 @@
 
   /* 04. Motion, pointer & interaction -------------------------------------- */
   const dust = new DustField(dom.dustCanvas);
-  const audio = new AmbientAudio();
+  const audio = new PulseAudio();
 
   let introAnims = [];
   let introTimers = [];
@@ -562,7 +488,7 @@
       `translate3d(${moveX.toFixed(2)}px, ${moveY.toFixed(2)}px, 0) ` +
       `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
 
-    // Eclipse
+    // Ember D (keeps the exact slot, scale and pointer tracking of the old orb)
     const range = motion.stageW * 0.034;
     const idleOx = reduced ? 0 : Math.sin(t * 0.33) * 2.2;
     const idleOy = reduced ? 0 : Math.cos(t * 0.27) * 1.8;
@@ -589,6 +515,10 @@
       );
       dom.spot.setAttribute("cx", (880 + sx * 470 + Math.sin(t * 0.26) * 65).toFixed(1));
       dom.spot.setAttribute("cy", (700 + sy * 380 + Math.cos(t * 0.22) * 50).toFixed(1));
+
+      // Ember D rim: a 24s ember sweep, inherited from the old orb rim
+      const sigilRot = (t * 15) % 360;
+      dom.sigilEmber.setAttribute("gradientTransform", `rotate(${sigilRot.toFixed(2)} 775 750)`);
     }
 
     // Extrusion direction + chromatic echoes
