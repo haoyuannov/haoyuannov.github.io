@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>D</title>
-  <meta name="description" content="D — an interactive monogram. Light, chrome and gravity in a single letter.">
+  <meta name="description" content="D — an interactive monogram. Light, ember and gravity in a single letter.">
   <meta name="theme-color" content="#070605">
   <meta name="color-scheme" content="dark">
   <meta property="og:title" content="D">
@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://d.mom/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A monumental chrome letter D with a glowing ember D inside its counter, wrapped by thin orbital rings.">
+  <meta property="og:image:alt" content="A glowing ember letter D framed by a halo of warm light and thin orbital rings.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="D">
   <meta name="twitter:description" content="An interactive monogram. Move to bend light.">
@@ -67,16 +67,17 @@
       </div>
     </div>
 
-    <!-- The letter -->
+    <!-- The letter: one glowing D at the former orb position -->
     <section class="stage-wrap" aria-label="The letter D">
       <h1 class="sr-only">D</h1>
       <div class="stage" id="stage">
         <div class="stage-tilt" id="stageTilt">
-          <!-- Ember D: takes the exact place and glow of the original orb -->
+          <!-- Single letter: the ember D sits in the old orb slot and inherits its glow -->
           <div class="orb ambient" id="orb" aria-hidden="true">
             <span class="orb__halo"></span>
             <svg class="orb__glyph" viewBox="0 0 1550 1500" focusable="false">
               <defs>
+                <path id="dPath" fill-rule="evenodd" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
                 <radialGradient id="sigilCore" cx="35%" cy="29%" r="88%">
                   <stop offset="0" stop-color="#2e1c13"/>
                   <stop offset=".25" stop-color="#160e09"/>
@@ -110,159 +111,7 @@
             </svg>
           </div>
 
-          <svg class="d-svg" id="dSvg" viewBox="0 0 1550 1500" role="img" aria-label="A monumental chrome letter D with a glowing ember D inside its counter" focusable="false">
-            <defs>
-              <path id="dPath" fill-rule="evenodd" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
-              <clipPath id="dClip"><use href="#dPath"/></clipPath>
-
-              <!-- Intro slat masks (overlapping by 6 units so no hairline seams appear) -->
-              <clipPath id="slatClip0"><rect x="-12" y="-12" width="1574" height="172"/></clipPath>
-              <clipPath id="slatClip1"><rect x="-12" y="154" width="1574" height="171"/></clipPath>
-              <clipPath id="slatClip2"><rect x="-12" y="319" width="1574" height="171"/></clipPath>
-              <clipPath id="slatClip3"><rect x="-12" y="484" width="1574" height="171"/></clipPath>
-              <clipPath id="slatClip4"><rect x="-12" y="650" width="1574" height="170"/></clipPath>
-              <clipPath id="slatClip5"><rect x="-12" y="814" width="1574" height="171"/></clipPath>
-              <clipPath id="slatClip6"><rect x="-12" y="979" width="1574" height="171"/></clipPath>
-              <clipPath id="slatClip7"><rect x="-12" y="1144" width="1574" height="171"/></clipPath>
-              <clipPath id="slatClip8"><rect x="-12" y="1309" width="1574" height="203"/></clipPath>
-
-              <!-- Liquid chrome -->
-              <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1500" y2="900">
-                <stop offset="0" stop-color="#9a9083"/>
-                <stop offset=".06" stop-color="#e9dfd0"/>
-                <stop offset=".12" stop-color="#fffaf1"/>
-                <stop offset=".19" stop-color="#b5aa9a"/>
-                <stop offset=".26" stop-color="#5c544b"/>
-                <stop offset=".33" stop-color="#d6cbbb"/>
-                <stop offset=".4" stop-color="#fffdf8"/>
-                <stop offset=".47" stop-color="#c4b9a9"/>
-                <stop offset=".54" stop-color="#6c6358"/>
-                <stop offset=".61" stop-color="#b3a898"/>
-                <stop offset=".68" stop-color="#fbf5ea"/>
-                <stop offset=".75" stop-color="#908678"/>
-                <stop offset=".82" stop-color="#4b443c"/>
-                <stop offset=".89" stop-color="#e5dbcb"/>
-                <stop offset=".95" stop-color="#fffcf7"/>
-                <stop offset="1" stop-color="#a89d8e"/>
-              </linearGradient>
-
-              <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1550" y2="1500">
-                <stop offset="0" stop-color="#4c3d2e"/>
-                <stop offset=".42" stop-color="#1c1611"/>
-                <stop offset=".74" stop-color="#382b1f"/>
-                <stop offset="1" stop-color="#110d0a"/>
-              </linearGradient>
-
-              <radialGradient id="spot" gradientUnits="userSpaceOnUse" cx="900" cy="520" r="760">
-                <stop offset="0" stop-color="#fff6e7" stop-opacity=".95"/>
-                <stop offset=".2" stop-color="#ffe0bd" stop-opacity=".55"/>
-                <stop offset=".46" stop-color="#ffb27a" stop-opacity=".2"/>
-                <stop offset=".75" stop-color="#ff9c58" stop-opacity=".04"/>
-                <stop offset="1" stop-color="#ff9c58" stop-opacity="0"/>
-              </radialGradient>
-
-              <linearGradient id="rimStroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1550" y2="1500">
-                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-                <stop offset=".2" stop-color="#fff" stop-opacity=".55"/>
-                <stop offset=".5" stop-color="#ffd0a6" stop-opacity=".75"/>
-                <stop offset=".78" stop-color="#fff" stop-opacity=".35"/>
-                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-              </linearGradient>
-
-              <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-                <stop offset=".34" stop-color="#fff8ec" stop-opacity=".04"/>
-                <stop offset=".5" stop-color="#fffdf8" stop-opacity=".8"/>
-                <stop offset=".62" stop-color="#ffe4c4" stop-opacity=".22"/>
-                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-              </linearGradient>
-              <linearGradient id="sheenBurstGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-                <stop offset=".45" stop-color="#fffdf6" stop-opacity=".95"/>
-                <stop offset=".58" stop-color="#ffcf9f" stop-opacity=".7"/>
-                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Chromatic echoes (offset by pointer velocity) -->
-            <g class="d-structure" aria-hidden="true">
-              <g class="d-echo d-echo--cool" id="echoCool"><use href="#dPath" fill="#66d6ff"/></g>
-              <g class="d-echo d-echo--warm" id="echoWarm"><use href="#dPath" fill="#ff6a2a"/></g>
-              <g class="d-depth" id="dDepth">
-                <use href="#dPath" x="1.0" y="1.4" fill="url(#edge)"/>
-                <use href="#dPath" x="2.0" y="2.7" fill="url(#edge)"/>
-                <use href="#dPath" x="3.0" y="4.1" fill="url(#edge)"/>
-                <use href="#dPath" x="4.0" y="5.4" fill="url(#edge)"/>
-                <use href="#dPath" x="5.0" y="6.8" fill="url(#edge)"/>
-                <use href="#dPath" x="6.0" y="8.1" fill="url(#edge)"/>
-                <use href="#dPath" x="7.0" y="9.5" fill="url(#edge)"/>
-                <use href="#dPath" x="8.0" y="10.8" fill="url(#edge)"/>
-                <use href="#dPath" x="9.0" y="12.2" fill="url(#edge)"/>
-                <use href="#dPath" x="10.0" y="13.5" fill="url(#edge)"/>
-                <use href="#dPath" x="11.0" y="14.9" fill="url(#edge)"/>
-                <use href="#dPath" x="12.0" y="16.2" fill="url(#edge)"/>
-                <use href="#dPath" x="13.0" y="17.6" fill="url(#edge)"/>
-                <use href="#dPath" x="14.0" y="18.9" fill="url(#edge)"/>
-                <use href="#dPath" x="15.0" y="20.2" fill="url(#edge)"/>
-                <use href="#dPath" x="16.0" y="21.6" fill="url(#edge)"/>
-                <use href="#dPath" x="17.0" y="23.0" fill="url(#edge)"/>
-                <use href="#dPath" x="18.0" y="24.3" fill="url(#edge)"/>
-                <use href="#dPath" x="19.0" y="25.7" fill="url(#edge)"/>
-                <use href="#dPath" x="20.0" y="27.0" fill="url(#edge)"/>
-                <use href="#dPath" x="21.0" y="28.4" fill="url(#edge)"/>
-                <use href="#dPath" x="22.0" y="29.7" fill="url(#edge)"/>
-                <use href="#dPath" x="23.0" y="31.1" fill="url(#edge)"/>
-                <use href="#dPath" x="24.0" y="32.4" fill="url(#edge)"/>
-              </g>
-            </g>
-
-            <!-- Assembled face -->
-            <g class="d-face" aria-hidden="true">
-              <use href="#dPath" fill="url(#chrome)"/>
-              <use href="#dPath" fill="url(#spot)" style="mix-blend-mode:screen"/>
-              <g clip-path="url(#dClip)">
-                <g transform="rotate(24 775 750)">
-                  <rect class="sheen sheen--loop" x="0" y="-560" width="280" height="2620" fill="url(#sheenGrad)"/>
-                  <rect class="sheen sheen--thin" x="0" y="-560" width="56" height="2620" fill="url(#sheenGrad)"/>
-                  <rect class="sheen sheen--burst" id="sheenBurst" x="0" y="-560" width="340" height="2620" fill="url(#sheenBurstGrad)"/>
-                </g>
-              </g>
-              <use href="#dPath" fill="none" stroke="url(#rimStroke)" stroke-width="3" opacity=".7"/>
-            </g>
-
-            <!-- Intro: nine blades of chrome slide into place -->
-            <g class="d-reveal" aria-hidden="true">
-              <g clip-path="url(#slatClip0)">
-                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip1)">
-                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip2)">
-                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip3)">
-                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip4)">
-                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip5)">
-                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip6)">
-                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip7)">
-                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-              <g clip-path="url(#slatClip8)">
-                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
-              </g>
-            </g>
-          </svg>
-
-          <!-- Foreground bloom that spills warm light from the ember D over the chrome -->
+          <!-- Foreground bloom that spills warm light from the ember D -->
           <div class="bloom ambient" id="bloom" aria-hidden="true"></div>
         </div>
       </div>

@@ -16,7 +16,6 @@
   /* 01. Helpers & DOM ----------------------------------------------------- */
   const root = document.documentElement;
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
-  const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const TAU = Math.PI * 2;
 
@@ -26,22 +25,12 @@
 
   const ORBIT_RX = 560;
   const ORBIT_RY = 207;
-  const SLAT_COUNT = 9;
-  const SLAT_TRAVEL = 1660;
-  const SHEEN_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
   const dom = {
     app: $("#app"),
     stage: $("#stage"),
     tilt: $("#stageTilt"),
-    depth: $("#dDepth"),
-    echoWarm: $("#echoWarm"),
-    echoCool: $("#echoCool"),
-    chrome: $("#chrome"),
-    spot: $("#spot"),
     sigilEmber: $("#sigilEmber"),
-    sheenBurst: $("#sheenBurst"),
-    slats: $$(".slat-in"),
     dots: {
       aBack: $('[data-dot="a-back"]'),
       aFront: $('[data-dot="a-front"]'),
@@ -337,7 +326,6 @@
   const dust = new DustField(dom.dustCanvas);
   const audio = new PulseAudio();
 
-  let introAnims = [];
   let introTimers = [];
 
   const later = (fn, ms) => {
@@ -350,23 +338,6 @@
     for (const id of introTimers) window.clearTimeout(id);
     introTimers = [];
   };
-
-  const cancelIntroAnims = () => {
-    for (const anim of introAnims) {
-      try {
-        anim.cancel();
-      } catch (_) {
-        /* already finished */
-      }
-    }
-    introAnims = [];
-  };
-
-  function resetSlats() {
-    dom.slats.forEach((slat, i) => {
-      slat.style.transform = `translateY(${i % 2 === 0 ? -SLAT_TRAVEL : SLAT_TRAVEL}px)`;
-    });
-  }
 
   function measure() {
     const rect = dom.stage.getBoundingClientRect();
@@ -411,35 +382,14 @@
     window.setTimeout(() => wave.remove(), 1700);
   }
 
-  function playSheenBurst(duration = 1150) {
-    if (!dom.sheenBurst || reduced) return;
-    const anim = dom.sheenBurst.animate(
-      [
-        { transform: "translateX(-1080px)", opacity: 0 },
-        { transform: "translateX(-420px)", opacity: 1, offset: 0.2 },
-        { transform: "translateX(2100px)", opacity: 0.9, offset: 0.7 },
-        { transform: "translateX(2880px)", opacity: 0 },
-      ],
-      { duration, easing: "cubic-bezier(0.25, 0.5, 0.25, 1)" }
-    );
-    anim.onfinish = () => {
-      try {
-        anim.cancel();
-      } catch (_) {
-        /* noop */
-      }
-    };
-  }
-
   function triggerPulse(x, y, strength = 1, opts = {}) {
-    const { wave = true, sound = true, sheen = true, dustBurst = true } = opts;
+    const { wave = true, sound = true, dustBurst = true } = opts;
     if (reduced) {
       motion.pulse = Math.max(motion.pulse, 0.55 * strength);
       return;
     }
     motion.pulse = clamp(Math.max(motion.pulse, 0.3) + 0.82 * strength, 0, 1.15);
     if (wave) spawnShockwave(x, y, strength);
-    if (sheen) playSheenBurst(1150);
     if (dustBurst && strength > 0.5) dust.burst(x, y, strength);
     if (sound) {
       motion.pulseCount += 1;
@@ -471,8 +421,6 @@
       motion.pulse *= Math.exp(-dt * 3.5);
       if (motion.pulse < 0.001) motion.pulse = 0;
       motion.introExtra = 0;
-      dom.echoWarm.style.opacity = "0";
-      dom.echoCool.style.opacity = "0";
     }
 
     const { sx, sy, pulse, introExtra: extra } = motion;
@@ -504,47 +452,10 @@
     root.style.setProperty("--orbit-y", `${(-sy * 9).toFixed(2)}px`);
     if (!reduced) updateDots(motion.orbitAngle);
 
-    // Liquid chrome lighting
+    // Ember D rim: a 24s ember sweep, inherited from the old orb rim
     if (!reduced) {
-      const gx = Math.sin(t * 0.21) * 150 + sx * 130;
-      const gy = Math.cos(t * 0.17) * 70 + sy * 80;
-      const grot = Math.sin(t * 0.14) * 10 + sx * 10;
-      dom.chrome.setAttribute(
-        "gradientTransform",
-        `translate(${gx.toFixed(1)} ${gy.toFixed(1)}) rotate(${grot.toFixed(2)} 775 750)`
-      );
-      dom.spot.setAttribute("cx", (880 + sx * 470 + Math.sin(t * 0.26) * 65).toFixed(1));
-      dom.spot.setAttribute("cy", (700 + sy * 380 + Math.cos(t * 0.22) * 50).toFixed(1));
-
-      // Ember D rim: a 24s ember sweep, inherited from the old orb rim
       const sigilRot = (t * 15) % 360;
       dom.sigilEmber.setAttribute("gradientTransform", `rotate(${sigilRot.toFixed(2)} 775 750)`);
-    }
-
-    // Extrusion direction + chromatic echoes
-    const depX = reduced ? 0 : -sx * 10 + pulse * 4;
-    const depY = reduced ? 0 : sy * 7 + pulse * 3;
-    dom.depth.setAttribute("transform", `translate(${depX.toFixed(2)} ${depY.toFixed(2)})`);
-
-    if (!reduced) {
-      const speed = Math.hypot(motion.vx, motion.vy);
-      const amp = clamp(speed * 2.7 + pulse * 11, 0, 19);
-      let dx;
-      let dy;
-      if (speed > 0.06) {
-        dx = motion.vx / speed;
-        dy = motion.vy / speed;
-      } else {
-        dx = 0.84;
-        dy = -0.54;
-      }
-      const ex = dx * amp;
-      const ey = dy * amp;
-      dom.echoWarm.setAttribute("transform", `translate(${ex.toFixed(2)} ${ey.toFixed(2)})`);
-      dom.echoCool.setAttribute("transform", `translate(${(-ex * 0.65).toFixed(2)} ${(-ey * 0.65).toFixed(2)})`);
-      const echoOpacity = clamp(speed * 0.11 + pulse * 0.4, 0, 0.64);
-      dom.echoWarm.style.opacity = echoOpacity.toFixed(3);
-      dom.echoCool.style.opacity = (echoOpacity * 0.72).toFixed(3);
     }
   }
 
@@ -590,35 +501,27 @@
     if (!motion.introRunning) return;
     motion.introRunning = false;
     motion.live = true;
-    cancelIntroAnims();
     root.classList.add("is-live");
-    resetSlats();
     triggerPulse(window.innerWidth * 0.5, window.innerHeight * 0.5, 0.36, {
       wave: false,
       sound: false,
       dustBurst: false,
-      sheen: false,
     });
-    playSheenBurst(1350);
     if (audio.on) audio.chime([0, 2, 4, 7], 0.02, 0.03, 2.4);
   }
 
   function finishInstant() {
     clearIntroTimers();
-    cancelIntroAnims();
     motion.introRunning = false;
     motion.live = true;
     motion.introExtra = 0;
     motion.pulse = 0;
-    resetSlats();
     updateDots(motion.orbitAngle);
     root.classList.add("is-ambient", "is-live");
   }
 
   function playIntro({ isReplay = false } = {}) {
     clearIntroTimers();
-    cancelIntroAnims();
-    resetSlats();
 
     motion.introRunning = true;
     motion.live = false;
@@ -636,32 +539,10 @@
     }
 
     const enterDelay = isReplay ? 280 : 80;
+    const revealDelay = isReplay ? 900 : 1150;
     later(() => {
       root.classList.add("is-ambient");
-
-      later(() => {
-        const stagger = 62;
-        const duration = 1280;
-        dom.slats.forEach((slat, i) => {
-          const from = i % 2 === 0 ? -SLAT_TRAVEL : SLAT_TRAVEL;
-          const anim = slat.animate(
-            [
-              { transform: `translateY(${from}px)` },
-              { transform: "translateY(0px)" },
-            ],
-            {
-              duration,
-              delay: i * stagger,
-              easing: SHEEN_EASE,
-              fill: "both",
-            }
-          );
-          introAnims.push(anim);
-        });
-
-        const total = (SLAT_COUNT - 1) * stagger + duration;
-        later(lockIn, total - 130);
-      }, 180);
+      later(lockIn, revealDelay);
     }, enterDelay);
   }
 
@@ -671,8 +552,6 @@
       return;
     }
     clearIntroTimers();
-    cancelIntroAnims();
-    resetSlats();
     motion.introRunning = false;
     motion.live = false;
     motion.introExtra = 1;

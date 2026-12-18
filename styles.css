@@ -4,7 +4,7 @@
    01. Tokens & reset
    02. Atmosphere (background, aurora, dust, grain, vignette)
    03. Orbit system
-   04. Letter stage (chrome D, ember D, bloom, reveal)
+   04. Letter stage (single ember D, halo, bloom)
    05. Interface (seal, sound, hint, replay)
    06. Cursor, shockwaves, accessibility
    07. Motion & responsive rules
@@ -244,33 +244,6 @@ button {
   pointer-events: none;
 }
 
-/* Grounding shadow + warm pool under the sculpture */
-.stage::before,
-.stage::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-}
-
-.stage::before {
-  left: 6%;
-  right: 6%;
-  bottom: -12%;
-  height: 26%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 42%, transparent 72%);
-  filter: blur(14px);
-}
-
-.stage::after {
-  left: 18%;
-  right: 18%;
-  bottom: -3%;
-  height: 12%;
-  background: radial-gradient(ellipse at center, rgba(255, 112, 52, 0.22) 0%, rgba(255, 100, 40, 0.06) 45%, transparent 72%);
-  filter: blur(18px);
-}
-
 .stage-tilt {
   position: absolute;
   inset: 0;
@@ -278,17 +251,7 @@ button {
   will-change: transform;
 }
 
-.d-svg {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* Ember D. It takes the orb's exact slot behind the letter and inherits its halo. */
+/* Single ember D. It keeps the old orb's exact slot and inherits its halo. */
 .orb {
   position: absolute;
   left: 55.48%;
@@ -347,55 +310,6 @@ button {
   mix-blend-mode: screen;
   opacity: var(--bloom);
   pointer-events: none;
-}
-
-/* SVG groups */
-.d-echo {
-  opacity: 0;
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-.slat-in {
-  transform: translateY(var(--from, 0px));
-}
-
-.sheen {
-  opacity: 0;
-  transform: translateX(-1000px);
-  will-change: transform;
-}
-
-.sheen--loop {
-  animation: sheenSweep 11s cubic-bezier(0.3, 0.1, 0.2, 1) 2.7s infinite;
-}
-
-.sheen--thin {
-  animation: sheenSweep 8.5s cubic-bezier(0.4, 0, 0.2, 1) 5.3s infinite;
-  opacity: 0.75;
-}
-
-.sheen--burst {
-  opacity: 0;
-}
-
-/* Intro / assembled state */
-.js .d-structure,
-.js .d-face {
-  opacity: 0;
-}
-
-.no-js .d-reveal {
-  display: none;
-}
-
-.js.is-live .d-structure,
-.js.is-live .d-face {
-  opacity: 1;
-}
-
-.js.is-live .d-reveal {
-  display: none;
 }
 
 .js .ambient {
@@ -795,7 +709,7 @@ button {
   outline-offset: 2px;
 }
 
-/* Intro reveal for interface chrome */
+/* Intro reveal for the corner interface */
 .js .reveal {
   opacity: 0;
 }
@@ -838,13 +752,6 @@ button {
 @keyframes sealSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-@keyframes sheenSweep {
-  0% { transform: translateX(-1000px); opacity: 0; }
-  5% { opacity: 1; }
-  38% { transform: translateX(2880px); opacity: 1; }
-  40%, 100% { transform: translateX(2880px); opacity: 0; }
 }
 
 @keyframes grainShift {
@@ -998,12 +905,10 @@ button {
   .seal__dot,
   .hint__mark::after,
   .grain,
-  .sheen,
   .sound-bars i {
     animation: none !important;
   }
 
-  .sheen,
   .grain {
     display: none;
   }
