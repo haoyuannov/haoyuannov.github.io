@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>D</title>
+  <meta name="description" content="D — an interactive monogram. Light, chrome and gravity in a single letter.">
+  <meta name="theme-color" content="#070605">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="D">
+  <meta property="og:description" content="An interactive monogram. Move to bend light.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://haoyuannov.github.io/">
+  <meta property="og:image" content="https://haoyuannov.github.io/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A monumental chrome letter D with a glowing eclipse inside its counter, wrapped by thin orbital rings.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="D">
+  <meta name="twitter:description" content="An interactive monogram. Move to bend light.">
+  <meta name="twitter:image" content="https://haoyuannov.github.io/assets/og.jpg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/JetBrainsMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#soundToggle">Skip to controls</a>
+
+  <main id="app" class="experience" aria-label="D — interactive monogram" aria-describedby="srHelp">
+    <!-- Haze, light pools and grain -->
+    <div class="bg" aria-hidden="true"></div>
+    <div class="aurora" aria-hidden="true"></div>
+    <canvas id="dust" class="dust" aria-hidden="true"></canvas>
+
+    <!-- Orbital paths behind the letter -->
+    <div class="orbits orbits--back ambient" aria-hidden="true">
+      <div class="orbits__parallax">
+        <svg viewBox="-620 -310 1240 620" focusable="false">
+          <defs>
+            <linearGradient id="orbitGradBack" x1="-560" y1="0" x2="560" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#f2ece1" stop-opacity=".04"/>
+              <stop offset=".28" stop-color="#f2ece1" stop-opacity=".3"/>
+              <stop offset=".5" stop-color="#ffbe8a" stop-opacity=".55"/>
+              <stop offset=".72" stop-color="#f2ece1" stop-opacity=".3"/>
+              <stop offset="1" stop-color="#f2ece1" stop-opacity=".04"/>
+            </linearGradient>
+            <radialGradient id="dotGlowWarm" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffd8ae"/>
+              <stop offset=".4" stop-color="#ff7a33"/>
+              <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dotGlowBone" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".45" stop-color="#f2ece1" stop-opacity=".75"/>
+              <stop offset="1" stop-color="#f2ece1" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g transform="rotate(-17)">
+            <ellipse class="orbit-ring" cx="0" cy="0" rx="560" ry="207" fill="none" stroke="url(#orbitGradBack)" stroke-width="1.1"/>
+            <ellipse class="orbit-ring orbit-ring--dash" cx="0" cy="0" rx="589" ry="228" fill="none" stroke="#f2ece1" stroke-opacity=".2" stroke-width="1" stroke-dasharray="1 12"/>
+            <circle class="orbit-dot-back" data-dot="a-back" r="10" fill="url(#dotGlowWarm)" opacity="0"/>
+            <circle class="orbit-dot-back" data-dot="b-back" r="7" fill="url(#dotGlowBone)" opacity="0"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- The letter -->
+    <section class="stage-wrap" aria-label="The letter D">
+      <h1 class="sr-only">D</h1>
+      <div class="stage" id="stage">
+        <div class="stage-tilt" id="stageTilt">
+          <!-- Eclipse seen through the counter of the D -->
+          <div class="orb ambient" id="orb" aria-hidden="true">
+            <span class="orb__halo"></span>
+            <span class="orb__rim"></span>
+            <span class="orb__core"></span>
+            <span class="orb__edge"></span>
+          </div>
+
+          <svg class="d-svg" id="dSvg" viewBox="0 0 1550 1500" role="img" aria-label="A monumental chrome letter D framing an eclipse" focusable="false">
+            <defs>
+              <path id="dPath" fill-rule="evenodd" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
+              <clipPath id="dClip"><use href="#dPath"/></clipPath>
+
+              <!-- Intro slat masks (overlapping by 6 units so no hairline seams appear) -->
+              <clipPath id="slatClip0"><rect x="-12" y="-12" width="1574" height="172"/></clipPath>
+              <clipPath id="slatClip1"><rect x="-12" y="154" width="1574" height="171"/></clipPath>
+              <clipPath id="slatClip2"><rect x="-12" y="319" width="1574" height="171"/></clipPath>
+              <clipPath id="slatClip3"><rect x="-12" y="484" width="1574" height="171"/></clipPath>
+              <clipPath id="slatClip4"><rect x="-12" y="650" width="1574" height="170"/></clipPath>
+              <clipPath id="slatClip5"><rect x="-12" y="814" width="1574" height="171"/></clipPath>
+              <clipPath id="slatClip6"><rect x="-12" y="979" width="1574" height="171"/></clipPath>
+              <clipPath id="slatClip7"><rect x="-12" y="1144" width="1574" height="171"/></clipPath>
+              <clipPath id="slatClip8"><rect x="-12" y="1309" width="1574" height="203"/></clipPath>
+
+              <!-- Liquid chrome -->
+              <linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1500" y2="900">
+                <stop offset="0" stop-color="#9a9083"/>
+                <stop offset=".06" stop-color="#e9dfd0"/>
+                <stop offset=".12" stop-color="#fffaf1"/>
+                <stop offset=".19" stop-color="#b5aa9a"/>
+                <stop offset=".26" stop-color="#5c544b"/>
+                <stop offset=".33" stop-color="#d6cbbb"/>
+                <stop offset=".4" stop-color="#fffdf8"/>
+                <stop offset=".47" stop-color="#c4b9a9"/>
+                <stop offset=".54" stop-color="#6c6358"/>
+                <stop offset=".61" stop-color="#b3a898"/>
+                <stop offset=".68" stop-color="#fbf5ea"/>
+                <stop offset=".75" stop-color="#908678"/>
+                <stop offset=".82" stop-color="#4b443c"/>
+                <stop offset=".89" stop-color="#e5dbcb"/>
+                <stop offset=".95" stop-color="#fffcf7"/>
+                <stop offset="1" stop-color="#a89d8e"/>
+              </linearGradient>
+
+              <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1550" y2="1500">
+                <stop offset="0" stop-color="#4c3d2e"/>
+                <stop offset=".42" stop-color="#1c1611"/>
+                <stop offset=".74" stop-color="#382b1f"/>
+                <stop offset="1" stop-color="#110d0a"/>
+              </linearGradient>
+
+              <radialGradient id="spot" gradientUnits="userSpaceOnUse" cx="900" cy="520" r="760">
+                <stop offset="0" stop-color="#fff6e7" stop-opacity=".95"/>
+                <stop offset=".2" stop-color="#ffe0bd" stop-opacity=".55"/>
+                <stop offset=".46" stop-color="#ffb27a" stop-opacity=".2"/>
+                <stop offset=".75" stop-color="#ff9c58" stop-opacity=".04"/>
+                <stop offset="1" stop-color="#ff9c58" stop-opacity="0"/>
+              </radialGradient>
+
+              <linearGradient id="rimStroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1550" y2="1500">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                <stop offset=".2" stop-color="#fff" stop-opacity=".55"/>
+                <stop offset=".5" stop-color="#ffd0a6" stop-opacity=".75"/>
+                <stop offset=".78" stop-color="#fff" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+
+              <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                <stop offset=".34" stop-color="#fff8ec" stop-opacity=".04"/>
+                <stop offset=".5" stop-color="#fffdf8" stop-opacity=".8"/>
+                <stop offset=".62" stop-color="#ffe4c4" stop-opacity=".22"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="sheenBurstGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                <stop offset=".45" stop-color="#fffdf6" stop-opacity=".95"/>
+                <stop offset=".58" stop-color="#ffcf9f" stop-opacity=".7"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Chromatic echoes (offset by pointer velocity) -->
+            <g class="d-structure" aria-hidden="true">
+              <g class="d-echo d-echo--cool" id="echoCool"><use href="#dPath" fill="#66d6ff"/></g>
+              <g class="d-echo d-echo--warm" id="echoWarm"><use href="#dPath" fill="#ff6a2a"/></g>
+              <g class="d-depth" id="dDepth">
+                <use href="#dPath" x="1.0" y="1.4" fill="url(#edge)"/>
+                <use href="#dPath" x="2.0" y="2.7" fill="url(#edge)"/>
+                <use href="#dPath" x="3.0" y="4.1" fill="url(#edge)"/>
+                <use href="#dPath" x="4.0" y="5.4" fill="url(#edge)"/>
+                <use href="#dPath" x="5.0" y="6.8" fill="url(#edge)"/>
+                <use href="#dPath" x="6.0" y="8.1" fill="url(#edge)"/>
+                <use href="#dPath" x="7.0" y="9.5" fill="url(#edge)"/>
+                <use href="#dPath" x="8.0" y="10.8" fill="url(#edge)"/>
+                <use href="#dPath" x="9.0" y="12.2" fill="url(#edge)"/>
+                <use href="#dPath" x="10.0" y="13.5" fill="url(#edge)"/>
+                <use href="#dPath" x="11.0" y="14.9" fill="url(#edge)"/>
+                <use href="#dPath" x="12.0" y="16.2" fill="url(#edge)"/>
+                <use href="#dPath" x="13.0" y="17.6" fill="url(#edge)"/>
+                <use href="#dPath" x="14.0" y="18.9" fill="url(#edge)"/>
+                <use href="#dPath" x="15.0" y="20.2" fill="url(#edge)"/>
+                <use href="#dPath" x="16.0" y="21.6" fill="url(#edge)"/>
+                <use href="#dPath" x="17.0" y="23.0" fill="url(#edge)"/>
+                <use href="#dPath" x="18.0" y="24.3" fill="url(#edge)"/>
+                <use href="#dPath" x="19.0" y="25.7" fill="url(#edge)"/>
+                <use href="#dPath" x="20.0" y="27.0" fill="url(#edge)"/>
+                <use href="#dPath" x="21.0" y="28.4" fill="url(#edge)"/>
+                <use href="#dPath" x="22.0" y="29.7" fill="url(#edge)"/>
+                <use href="#dPath" x="23.0" y="31.1" fill="url(#edge)"/>
+                <use href="#dPath" x="24.0" y="32.4" fill="url(#edge)"/>
+              </g>
+            </g>
+
+            <!-- Assembled face -->
+            <g class="d-face" aria-hidden="true">
+              <use href="#dPath" fill="url(#chrome)"/>
+              <use href="#dPath" fill="url(#spot)" style="mix-blend-mode:screen"/>
+              <g clip-path="url(#dClip)">
+                <g transform="rotate(24 775 750)">
+                  <rect class="sheen sheen--loop" x="0" y="-560" width="280" height="2620" fill="url(#sheenGrad)"/>
+                  <rect class="sheen sheen--thin" x="0" y="-560" width="56" height="2620" fill="url(#sheenGrad)"/>
+                  <rect class="sheen sheen--burst" id="sheenBurst" x="0" y="-560" width="340" height="2620" fill="url(#sheenBurstGrad)"/>
+                </g>
+              </g>
+              <use href="#dPath" fill="none" stroke="url(#rimStroke)" stroke-width="3" opacity=".7"/>
+            </g>
+
+            <!-- Intro: nine blades of chrome slide into place -->
+            <g class="d-reveal" aria-hidden="true">
+              <g clip-path="url(#slatClip0)">
+                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip1)">
+                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip2)">
+                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip3)">
+                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip4)">
+                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip5)">
+                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip6)">
+                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip7)">
+                <g class="slat-in" style="--from:1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+              <g clip-path="url(#slatClip8)">
+                <g class="slat-in" style="--from:-1660px"><use href="#dPath" fill="url(#chrome)"/></g>
+              </g>
+            </g>
+          </svg>
+
+          <!-- Foreground bloom that spills light from the eclipse over the chrome -->
+          <div class="bloom ambient" id="bloom" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orbital paths in front of the letter -->
+    <div class="orbits orbits--front ambient" aria-hidden="true">
+      <div class="orbits__parallax">
+        <svg viewBox="-620 -310 1240 620" focusable="false">
+          <defs>
+            <linearGradient id="orbitArc" x1="-560" y1="0" x2="560" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffb47a" stop-opacity="0"/>
+              <stop offset=".25" stop-color="#ffcf9f" stop-opacity=".5"/>
+              <stop offset=".5" stop-color="#fff6ea" stop-opacity=".78"/>
+              <stop offset=".75" stop-color="#ffcf9f" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#ffb47a" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="dotGlowWarmFront" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe0bb"/>
+              <stop offset=".4" stop-color="#ff7a33"/>
+              <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dotGlowBoneFront" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".45" stop-color="#f2ece1" stop-opacity=".8"/>
+              <stop offset="1" stop-color="#f2ece1" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g transform="rotate(-17)">
+            <path d="M 485 103.5 A 560 207 0 0 1 -485 103.5" fill="none" stroke="url(#orbitArc)" stroke-width="1.35" stroke-linecap="round" opacity=".7"/>
+            <circle class="orbit-dot-front" data-dot="a-front" r="11" fill="url(#dotGlowWarmFront)" opacity="0"/>
+            <circle class="orbit-dot-front" data-dot="b-front" r="7.5" fill="url(#dotGlowBoneFront)" opacity="0"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="shock-layer" id="shockLayer" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Corner interface: only what helps you play with the letter -->
+    <div class="ui ui--top">
+      <div class="seal reveal" style="--reveal-delay:.05s" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <circle cx="24" cy="24" r="22.5" fill="none" stroke="currentColor" stroke-opacity=".22"/>
+          <circle class="seal__dot" cx="24" cy="1.5" r="1.6" fill="#ff6a2a"/>
+          <svg x="14" y="12.5" width="20" height="19.4" viewBox="0 0 1550 1500" overflow="visible">
+            <path fill="currentColor" fill-rule="evenodd" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
+          </svg>
+        </svg>
+      </div>
+
+      <button class="sound-toggle reveal" id="soundToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound" style="--reveal-delay:.12s">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sound-toggle__label">Sound <span id="soundState">off</span></span>
+      </button>
+    </div>
+
+    <div class="ui ui--bottom">
+      <p class="hint reveal" style="--reveal-delay:.2s">
+        <span class="hint__mark" aria-hidden="true"></span>
+        <span class="hint__fine">Move to bend light <span class="hint__extra"><span class="hint__slash">/</span> click to pulse</span></span>
+        <span class="hint__coarse">Drag to bend light <span class="hint__extra"><span class="hint__slash">/</span> tap to pulse</span></span>
+      </p>
+
+      <button class="replay reveal" id="replayBtn" type="button" aria-label="Replay intro" style="--reveal-delay:.26s">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M13.2 6.1A5.7 5.7 0 1 0 13.7 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+          <path d="M13.4 2.4v3.9H9.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Replay</span>
+      </button>
+    </div>
+
+    <div class="sr-only" id="srHelp">Interactive monogram. Move the pointer or drag to bend light and move the eclipse. Click or press Space to send a pulse. Press R to replay the intro. Press M to toggle sound.</div>
+  </main>
+
+  <!-- Custom cursor (fine pointers only) -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor__ring" id="cursorRing"></span>
+    <span class="cursor__dot" id="cursorDot"></span>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
