@@ -30,6 +30,7 @@
     app: $("#app"),
     stage: $("#stage"),
     tilt: $("#stageTilt"),
+    orb: $("#orb"),
     sigilEmber: $("#sigilEmber"),
     dots: {
       aBack: $('[data-dot="a-back"]'),
@@ -39,8 +40,6 @@
     },
     dustCanvas: $("#dust"),
     shockLayer: $("#shockLayer"),
-    soundToggle: $("#soundToggle"),
-    soundState: $("#soundState"),
     replayBtn: $("#replayBtn"),
     cursor: $("#cursor"),
     cursorRing: $("#cursorRing"),
@@ -200,52 +199,45 @@
     constructor() {
       this.ctx = null;
       this.master = null;
-      this.on = false;
+      this.enabled = true;
     }
 
-    async enable() {
+    // Sound is on by default, but browsers only allow audio to start inside a
+    // user gesture. unlock() is called from the first pointerdown / keydown,
+    // so the very first pulse already has sound and idle stays silent.
+    unlock() {
+      if (!this.enabled) return;
+      if (this.ctx) {
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+        return;
+      }
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
+      if (!AC) {
+        this.enabled = false;
+        return;
+      }
       try {
-        if (!this.ctx) this.build(new AC());
-        if (this.ctx.state === "suspended") await this.ctx.resume();
-        this.on = true;
-        const now = this.ctx.currentTime;
-        const gain = this.master.gain;
-        gain.cancelScheduledValues(now);
-        gain.setValueAtTime(Math.max(0.0001, gain.value), now);
-        gain.linearRampToValueAtTime(0.6, now + 0.35);
-        this.chime([0, 7, 12], 0.05, 0.032, 2.2);
-        return true;
+        this.build(new AC());
+        if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       } catch (err) {
         console.warn("D: audio unavailable", err);
-        return false;
+        this.enabled = false;
       }
     }
 
-    disable() {
-      this.on = false;
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      const gain = this.master.gain;
-      gain.cancelScheduledValues(now);
-      gain.setValueAtTime(Math.max(0.0001, gain.value), now);
-      gain.linearRampToValueAtTime(0, now + 0.35);
-    }
-
     suspend() {
-      if (this.ctx && this.on && this.ctx.state === "running") this.ctx.suspend();
+      if (this.ctx && this.ctx.state === "running") this.ctx.suspend().catch(() => {});
     }
 
     resume() {
-      if (this.ctx && this.on && this.ctx.state === "suspended") this.ctx.resume();
+      if (this.ctx && this.enabled && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
     }
 
     build(ctx) {
       this.ctx = ctx;
 
       const master = ctx.createGain();
-      master.gain.value = 0;
+      master.gain.value = 0.6;
 
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -18;
@@ -260,7 +252,7 @@
     }
 
     chime(offsets, delay, level, decay = 1.8) {
-      if (!this.ctx || !this.on) return;
+      if (!this.ctx || !this.enabled) return;
       const ctx = this.ctx;
       const now = ctx.currentTime + delay;
       offsets.forEach((semi, i) => {
@@ -295,8 +287,9 @@
     }
 
     pulse(strength = 1) {
-      if (!this.ctx || !this.on) return;
+      if (!this.ctx || !this.enabled) return;
       const ctx = this.ctx;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
       const now = ctx.currentTime;
 
       // Sub thump — the letter's "heartbeat"
@@ -412,7 +405,7 @@
       motion.pulse *= Math.exp(-dt * 3.15);
       if (motion.pulse < 0.001) motion.pulse = 0;
       motion.introExtra = motion.live ? motion.introExtra * Math.exp(-dt * 2.3) : 1;
-      motion.orbitAngle += dt * (0.16 + motion.sx * 0.03);
+      motion.orbitAngle += dt * (motion.live ? 0.16 + motion.sx * 0.03 : 0.95);
     } else {
       motion.sx = 0;
       motion.sy = 0;
@@ -502,12 +495,13 @@
     motion.introRunning = false;
     motion.live = true;
     root.classList.add("is-live");
-    triggerPulse(window.innerWidth * 0.5, window.innerHeight * 0.5, 0.36, {
-      wave: false,
-      sound: false,
-      dustBurst: false,
-    });
-    if (audio.on) audio.chime([0, 2, 4, 7], 0.02, 0.03, 2.4);
+
+    // Soft ripple from the D itself, handing over to the live interface.
+    const rect = dom.orb.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    triggerPulse(cx, cy, 0.42, { sound: false, dustBurst: false });
+    if (audio.ctx) audio.chime([0, 2, 4, 7], 0.02, 0.03, 2.4);
   }
 
   function finishInstant() {
@@ -517,6 +511,7 @@
     motion.introExtra = 0;
     motion.pulse = 0;
     updateDots(motion.orbitAngle);
+    root.classList.remove("is-intro");
     root.classList.add("is-ambient", "is-live");
   }
 
@@ -538,8 +533,13 @@
       return;
     }
 
-    const enterDelay = isReplay ? 280 : 80;
-    const revealDelay = isReplay ? 900 : 1150;
+    // Opening sequence: the ember outline traces itself, the dark core fills in,
+    // the orbits draw on, satellites glide into place, then the ripple + UI arrive.
+    root.classList.add("is-intro");
+    motion.orbitAngle = -2.15;
+
+    const enterDelay = isReplay ? 220 : 60;
+    const revealDelay = isReplay ? 1750 : 1900;
     later(() => {
       root.classList.add("is-ambient");
       later(lockIn, revealDelay);
@@ -563,21 +563,6 @@
       root.classList.remove("is-resetting");
       playIntro({ isReplay: true });
     }, 340);
-  }
-
-  async function toggleSound() {
-    if (dom.soundToggle.dataset.busy === "1") return;
-    dom.soundToggle.dataset.busy = "1";
-    let isOn;
-    if (audio.on) {
-      audio.disable();
-      isOn = false;
-    } else {
-      isOn = await audio.enable();
-    }
-    delete dom.soundToggle.dataset.busy;
-    dom.soundToggle.setAttribute("aria-pressed", String(isOn));
-    dom.soundState.textContent = audio.ctx || isOn ? (isOn ? "on" : "off") : "n/a";
   }
 
   function normalizePointer(clientX, clientY) {
@@ -630,6 +615,7 @@
     dom.app.addEventListener(
       "pointerdown",
       (e) => {
+        audio.unlock();
         if (e.target.closest && e.target.closest("button, a")) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
         pointer.down = true;
@@ -689,12 +675,6 @@
       dom.cursor.classList.remove("is-down", "is-hover");
     });
 
-    dom.soundToggle.addEventListener("click", (e) => {
-      // Pointer clicks release focus so Space keeps pulsing the letter; keyboard
-      // activation (detail === 0) keeps focus on the button.
-      if (e.detail > 0) dom.soundToggle.blur();
-      toggleSound();
-    });
     dom.replayBtn.addEventListener("click", (e) => {
       if (e.detail > 0) dom.replayBtn.blur();
       replay();
@@ -702,6 +682,7 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      audio.unlock();
       const target = e.target;
       const onControl = target && target.closest && target.closest("button, a, input, textarea, select");
 
@@ -712,8 +693,6 @@
       } else if (e.key === "r" || e.key === "R") {
         if (onControl) return;
         replay();
-      } else if (e.key === "m" || e.key === "M") {
-        toggleSound();
       }
     });
 
@@ -762,38 +741,21 @@
     });
   }
 
-  async function boot() {
+  function boot() {
     bindEvents();
     measure();
     updateDots(motion.orbitAngle);
     startLoop();
 
-    // Reduced motion: show the composed frame immediately, no font wait needed.
     if (reduced) {
       finishInstant();
       dust.update(0.016, 0, 0, 0, false);
       return;
     }
 
-    // The letter is a vector path, so first paint never waits on fonts.
-    // Waiting briefly for the interface face avoids a swap during the reveal.
-    try {
-      if (document.fonts && document.fonts.ready) {
-        await Promise.race([
-          document.fonts.ready,
-          new Promise((resolve) => window.setTimeout(resolve, 520)),
-        ]);
-      }
-    } catch (_) {
-      /* proceed with fallback metrics */
-    }
-
-    if (reduced) {
-      finishInstant();
-      dust.update(0.016, 0, 0, 0, false);
-    } else {
-      playIntro();
-    }
+    // The letter is a vector path, so the opening sequence starts right away;
+    // the interface face loads in parallel and is only revealed at lock-in.
+    playIntro();
   }
 
   boot();

@@ -26,7 +26,7 @@
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
 </head>
 <body>
-  <a class="skip-link" href="#soundToggle">Skip to controls</a>
+  <a class="skip-link" href="#replayBtn">Skip to controls</a>
 
   <main id="app" class="experience" aria-label="D — interactive monogram" aria-describedby="srHelp">
     <!-- Haze, light pools and grain -->
@@ -58,7 +58,7 @@
             </radialGradient>
           </defs>
           <g transform="rotate(-17)">
-            <ellipse class="orbit-ring" cx="0" cy="0" rx="560" ry="207" fill="none" stroke="url(#orbitGradBack)" stroke-width="1.1"/>
+            <ellipse class="orbit-ring orbit-ring--main" cx="0" cy="0" rx="560" ry="207" fill="none" stroke="url(#orbitGradBack)" stroke-width="1.1" pathLength="1"/>
             <ellipse class="orbit-ring orbit-ring--dash" cx="0" cy="0" rx="589" ry="228" fill="none" stroke="#f2ece1" stroke-opacity=".2" stroke-width="1" stroke-dasharray="1 12"/>
             <circle class="orbit-dot-back" data-dot="a-back" r="10" fill="url(#dotGlowWarm)" opacity="0"/>
             <circle class="orbit-dot-back" data-dot="b-back" r="7" fill="url(#dotGlowBone)" opacity="0"/>
@@ -77,7 +77,7 @@
             <span class="orb__halo"></span>
             <svg class="orb__glyph" viewBox="0 0 1550 1500" focusable="false">
               <defs>
-                <path id="dPath" fill-rule="evenodd" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
+                <path id="dPath" fill-rule="evenodd" pathLength="1" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
                 <radialGradient id="sigilCore" cx="35%" cy="29%" r="88%">
                   <stop offset="0" stop-color="#2e1c13"/>
                   <stop offset=".25" stop-color="#160e09"/>
@@ -104,10 +104,10 @@
                   <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
                 </radialGradient>
               </defs>
-              <use href="#dPath" fill="url(#sigilCore)"/>
-              <use href="#dPath" fill="url(#sigilHeat)"/>
-              <use href="#dPath" fill="none" stroke="url(#sigilEmber)" stroke-width="42" stroke-linejoin="round"/>
-              <use href="#dPath" fill="none" stroke="#fff3dc" stroke-opacity=".45" stroke-width="8" stroke-linejoin="round"/>
+              <use class="sigil-core" href="#dPath" fill="url(#sigilCore)"/>
+              <use class="sigil-heat" href="#dPath" fill="url(#sigilHeat)"/>
+              <use class="sigil-rim" href="#dPath" fill="none" stroke="url(#sigilEmber)" stroke-width="42" stroke-linejoin="round"/>
+              <use class="sigil-edge" href="#dPath" fill="none" stroke="#fff3dc" stroke-opacity=".45" stroke-width="8" stroke-linejoin="round"/>
             </svg>
           </div>
 
@@ -141,7 +141,7 @@
             </radialGradient>
           </defs>
           <g transform="rotate(-17)">
-            <path d="M 485 103.5 A 560 207 0 0 1 -485 103.5" fill="none" stroke="url(#orbitArc)" stroke-width="1.35" stroke-linecap="round" opacity=".7"/>
+            <path class="orbit-arc" pathLength="1" d="M 485 103.5 A 560 207 0 0 1 -485 103.5" fill="none" stroke="url(#orbitArc)" stroke-width="1.35" stroke-linecap="round" opacity=".7"/>
             <circle class="orbit-dot-front" data-dot="a-front" r="11" fill="url(#dotGlowWarmFront)" opacity="0"/>
             <circle class="orbit-dot-front" data-dot="b-front" r="7.5" fill="url(#dotGlowBoneFront)" opacity="0"/>
           </g>
@@ -153,7 +153,7 @@
     <div class="shock-layer" id="shockLayer" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
 
-    <!-- Corner interface: only what helps you play with the letter -->
+    <!-- Corner interface: seal + replay. Sound is on by default and has no toggle. -->
     <div class="ui ui--top">
       <div class="seal reveal" style="--reveal-delay:.05s" aria-hidden="true">
         <svg viewBox="0 0 48 48" focusable="false">
@@ -164,21 +164,10 @@
           </svg>
         </svg>
       </div>
-
-      <button class="sound-toggle reveal" id="soundToggle" type="button" aria-pressed="false" aria-label="Toggle interaction sounds" style="--reveal-delay:.12s">
-        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="sound-toggle__label">Sound <span id="soundState">off</span></span>
-      </button>
     </div>
 
     <div class="ui ui--bottom">
-      <p class="hint reveal" style="--reveal-delay:.2s">
-        <span class="hint__mark" aria-hidden="true"></span>
-        <span class="hint__fine">Move to bend light <span class="hint__extra"><span class="hint__slash">/</span> click to pulse</span></span>
-        <span class="hint__coarse">Drag to bend light <span class="hint__extra"><span class="hint__slash">/</span> tap to pulse</span></span>
-      </p>
-
-      <button class="replay reveal" id="replayBtn" type="button" aria-label="Replay intro" style="--reveal-delay:.26s">
+      <button class="replay reveal" id="replayBtn" type="button" aria-label="Replay intro" style="--reveal-delay:.18s">
         <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path d="M13.2 6.1A5.7 5.7 0 1 0 13.7 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
           <path d="M13.4 2.4v3.9H9.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
@@ -187,7 +176,7 @@
       </button>
     </div>
 
-    <div class="sr-only" id="srHelp">Interactive monogram. Move the pointer or drag to bend light and move the glowing D. Click or press Space to send a pulse. Press R to replay the intro. Press M to toggle interaction sounds.</div>
+    <div class="sr-only" id="srHelp">Interactive monogram. Move the pointer or drag to bend light and move the glowing D. Click or press Space to send a pulse with sound. Press R to replay the intro.</div>
   </main>
 
   <!-- Custom cursor (fine pointers only) -->
