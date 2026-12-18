@@ -72,12 +72,15 @@
       <h1 class="sr-only">D</h1>
       <div class="stage" id="stage">
         <div class="stage-tilt" id="stageTilt">
-          <!-- Single letter: the ember D sits in the old orb slot and inherits its glow -->
+          <!-- Single letter: the living ember D sits in the old orb slot and inherits its glow -->
           <div class="orb ambient" id="orb" aria-hidden="true">
             <span class="orb__halo"></span>
-            <svg class="orb__glyph" viewBox="0 0 1550 1500" focusable="false">
+            <svg class="orb__glyph" id="orbGlyph" viewBox="0 0 1550 1500" focusable="false">
               <defs>
                 <path id="dPath" fill-rule="evenodd" pathLength="1" d="M750 1500Q1003 1500 1182 1410Q1361 1319 1456 1151Q1550 983 1550 750Q1550 575 1494 436Q1437 298 1332 200Q1227 103 1080 52Q932 0 750 0H30V4H210V1496H30V1500ZM640 4H750Q843 4 906 60Q970 117 1008 218Q1046 319 1063 455Q1080 591 1080 750Q1080 909 1060 1045Q1041 1181 1000 1282Q960 1383 898 1440Q836 1496 750 1496H640Z"/>
+                <clipPath id="sigilClip">
+                  <use href="#dPath" clip-rule="evenodd"/>
+                </clipPath>
                 <radialGradient id="sigilCore" cx="35%" cy="29%" r="88%">
                   <stop offset="0" stop-color="#2e1c13"/>
                   <stop offset=".25" stop-color="#160e09"/>
@@ -103,11 +106,55 @@
                   <stop offset=".6" stop-color="#ff5a1f" stop-opacity=".1"/>
                   <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
                 </radialGradient>
+                <!-- Extruded side wall: warm at the lit edge, cooling toward the base -->
+                <linearGradient id="sigilExtrude" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f7b27a"/>
+                  <stop offset=".28" stop-color="#d66a2c"/>
+                  <stop offset=".6" stop-color="#8f2c0c"/>
+                  <stop offset="1" stop-color="#3d1206"/>
+                </linearGradient>
+                <!-- Sheen: a slow liquid glint, plus a burst layer driven on pulse -->
+                <linearGradient id="sigilSheenGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset=".32" stop-color="#fff3dc" stop-opacity="0"/>
+                  <stop offset=".5" stop-color="#fffaf0" stop-opacity=".9"/>
+                  <stop offset=".68" stop-color="#ffe0bb" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="sigilSheenBurstGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset=".42" stop-color="#fffdf6" stop-opacity=".88"/>
+                  <stop offset=".58" stop-color="#ffd8a8" stop-opacity=".68"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
               </defs>
-              <use class="sigil-core" href="#dPath" fill="url(#sigilCore)"/>
-              <use class="sigil-heat" href="#dPath" fill="url(#sigilHeat)"/>
-              <use class="sigil-rim" href="#dPath" fill="none" stroke="url(#sigilEmber)" stroke-width="42" stroke-linejoin="round"/>
-              <use class="sigil-edge" href="#dPath" fill="none" stroke="#fff3dc" stroke-opacity=".45" stroke-width="8" stroke-linejoin="round"/>
+
+              <!-- Depth: an extruded ember side wall behind the face (parallaxed by JS) -->
+              <g class="sigil-depth" id="sigilDepth" aria-hidden="true">
+                <use href="#dPath" transform="translate(32 24)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(28 21)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(24 18)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(20 15)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(16 12)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(12 9)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(8 6)" fill="url(#sigilExtrude)"/>
+                <use href="#dPath" transform="translate(4 3)" fill="url(#sigilExtrude)"/>
+              </g>
+
+              <g class="sigil-face" id="sigilFace">
+                <use class="sigil-core" href="#dPath" fill="url(#sigilCore)"/>
+                <use class="sigil-heat" href="#dPath" fill="url(#sigilHeat)"/>
+                <use class="sigil-rim" href="#dPath" fill="none" stroke="url(#sigilEmber)" stroke-width="42" stroke-linejoin="round"/>
+                <use class="sigil-edge" href="#dPath" fill="none" stroke="#fff3dc" stroke-opacity=".45" stroke-width="8" stroke-linejoin="round"/>
+
+                <!-- Sheen: clipped to the letter body so the counter stays clear -->
+                <g clip-path="url(#sigilClip)" aria-hidden="true">
+                  <g transform="rotate(22 775 750)">
+                    <rect class="sigil-sheen" x="0" y="-500" width="360" height="2500" fill="url(#sigilSheenGrad)"/>
+                    <rect class="sigil-sheen-burst" id="sigilSheenBurst" x="0" y="-500" width="400" height="2500" fill="url(#sigilSheenBurstGrad)"/>
+                  </g>
+                </g>
+              </g>
             </svg>
           </div>
 

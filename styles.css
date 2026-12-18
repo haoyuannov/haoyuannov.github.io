@@ -286,9 +286,16 @@ button {
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform-origin: 50% 50%;
+  will-change: transform;
   filter:
     drop-shadow(0 0 8px rgba(255, 106, 42, 0.45))
     drop-shadow(0 0 22px rgba(255, 96, 36, 0.22));
+}
+
+.sigil-sheen,
+.sigil-sheen-burst {
+  opacity: 0;
 }
 
 .bloom {
@@ -314,6 +321,7 @@ button {
 
 /* Intro — the ember outline traces itself, the core fills in, orbits draw around it.
    Every rule is scoped to .is-intro + .is-ambient so the settled state is untouched. */
+.js.is-intro .sigil-depth,
 .js.is-intro .sigil-core,
 .js.is-intro .sigil-heat {
   opacity: 0;
@@ -347,6 +355,10 @@ button {
   animation: sigilDraw 1.45s cubic-bezier(0.33, 0.08, 0.2, 1) 0.18s forwards;
 }
 
+.js.is-intro.is-ambient .sigil-depth {
+  animation: sigilFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.56s forwards;
+}
+
 .js.is-intro.is-ambient .sigil-core {
   animation: sigilFill 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
 }
@@ -369,6 +381,10 @@ button {
   animation:
     orbitDraw 1.75s cubic-bezier(0.16, 1, 0.3, 1) 0.32s forwards,
     arcBreath 7.5s ease-in-out 2.2s infinite alternate;
+}
+
+.js.is-intro.is-ambient .sigil-sheen {
+  animation: sigilSweep 8.5s cubic-bezier(0.3, 0.1, 0.2, 1) 3.4s infinite;
 }
 
 .js .ambient {
@@ -717,6 +733,13 @@ button {
   to { opacity: 1; }
 }
 
+@keyframes sigilSweep {
+  0% { transform: translateX(-1950px); opacity: 0; }
+  5% { opacity: 0.62; }
+  27% { transform: translateX(1900px); opacity: 0.62; }
+  30%, 100% { transform: translateX(1900px); opacity: 0; }
+}
+
 @keyframes orbitDraw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -866,9 +889,15 @@ button {
     animation: none !important;
   }
 
+  .js.is-intro .sigil-depth,
   .js.is-intro .sigil-core,
   .js.is-intro .sigil-heat {
     opacity: 1 !important;
+  }
+
+  .sigil-sheen,
+  .sigil-sheen-burst {
+    display: none;
   }
 
   .js.is-intro .sigil-rim,

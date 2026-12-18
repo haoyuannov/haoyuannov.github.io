@@ -31,7 +31,12 @@
     stage: $("#stage"),
     tilt: $("#stageTilt"),
     orb: $("#orb"),
+    glyph: $("#orbGlyph"),
     sigilEmber: $("#sigilEmber"),
+    sigilHeat: $("#sigilHeat"),
+    sigilEdge: $(".sigil-edge"),
+    sigilDepth: $("#sigilDepth"),
+    sigilSheenBurst: $("#sigilSheenBurst"),
     dots: {
       aBack: $('[data-dot="a-back"]'),
       aFront: $('[data-dot="a-front"]'),
@@ -375,8 +380,39 @@
     window.setTimeout(() => wave.remove(), 1700);
   }
 
+  let sigilSheenAnim = null;
+
+  function playSigilSheen(duration = 1050) {
+    if (!dom.sigilSheenBurst || reduced) return;
+    if (sigilSheenAnim) {
+      try {
+        sigilSheenAnim.cancel();
+      } catch (_) {
+        /* noop */
+      }
+    }
+    const anim = dom.sigilSheenBurst.animate(
+      [
+        { transform: "translateX(-1980px)", opacity: 0 },
+        { transform: "translateX(-900px)", opacity: 1, offset: 0.25 },
+        { transform: "translateX(1700px)", opacity: 0.9, offset: 0.74 },
+        { transform: "translateX(2100px)", opacity: 0 },
+      ],
+      { duration, easing: "cubic-bezier(0.25, 0.5, 0.25, 1)" }
+    );
+    sigilSheenAnim = anim;
+    anim.onfinish = () => {
+      if (sigilSheenAnim === anim) sigilSheenAnim = null;
+      try {
+        anim.cancel();
+      } catch (_) {
+        /* noop */
+      }
+    };
+  }
+
   function triggerPulse(x, y, strength = 1, opts = {}) {
-    const { wave = true, sound = true, dustBurst = true } = opts;
+    const { wave = true, sound = true, dustBurst = true, sheen = true } = opts;
     if (reduced) {
       motion.pulse = Math.max(motion.pulse, 0.55 * strength);
       return;
@@ -384,6 +420,7 @@
     motion.pulse = clamp(Math.max(motion.pulse, 0.3) + 0.82 * strength, 0, 1.15);
     if (wave) spawnShockwave(x, y, strength);
     if (dustBurst && strength > 0.5) dust.burst(x, y, strength);
+    if (sheen) playSigilSheen(1050);
     if (sound) {
       motion.pulseCount += 1;
       audio.pulse(strength);
@@ -449,6 +486,41 @@
     if (!reduced) {
       const sigilRot = (t * 15) % 360;
       dom.sigilEmber.setAttribute("gradientTransform", `rotate(${sigilRot.toFixed(2)} 775 750)`);
+    }
+
+    // Inner heat: the warm core drifts toward the pointer and flares on pulse
+    dom.sigilHeat.setAttribute("cx", `${(50 + sx * 14).toFixed(1)}%`);
+    dom.sigilHeat.setAttribute("cy", `${(50 + sy * 14).toFixed(1)}%`);
+    dom.sigilHeat.setAttribute("r", `${(60 + (reduced ? 0 : pulse * 16)).toFixed(1)}%`);
+    dom.sigilEdge.setAttribute(
+      "stroke-opacity",
+      (reduced ? 0.45 : Math.min(0.85, 0.45 + pulse * 0.32)).toFixed(3)
+    );
+
+    // Living posture: a slow asymmetric sway, a lean into the pointer's motion,
+    // a breathing squash, and a springy settle as the intro locks in.
+    if (!reduced) {
+      const springLean = clamp(motion.vx * 1.25, -5.5, 5.5);
+      const sideLean = sx * 1.9;
+      const sway = Math.sin(t * 0.54) * 2.3 + Math.sin(t * 0.29 + 1.2) * 1.0;
+      const settle = extra * Math.cos((1 - extra) * 7.2) * 6.5;
+      const rot = clamp(sway + sideLean + springLean * 0.75 - settle, -6.5, 6.5);
+      const skewX = Math.sin(t * 0.4 + 0.7) * 1.5 - springLean * 0.55;
+      const skewY = Math.cos(t * 0.33) * 1.1 + springLean * 0.18;
+      const breath = Math.sin(t * 0.62);
+      const scaleX = 1 + breath * 0.014 + pulse * 0.032 + extra * 0.028;
+      const scaleY = 1 + Math.sin(t * 0.62 + 0.95) * 0.02 - pulse * 0.016 + extra * 0.028;
+      dom.glyph.style.transform =
+        `rotate(${rot.toFixed(2)}deg) skew(${skewX.toFixed(2)}deg, ${skewY.toFixed(2)}deg) ` +
+        `scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+
+      // Extrusion: the side wall slides against the face as the slab turns
+      const depthX = 32 - sx * 44 - pulse * 12 + Math.sin(t * 0.47 + 0.4) * 3.5;
+      const depthY = 24 - sy * 34 - pulse * 9 + Math.cos(t * 0.39) * 2.8;
+      dom.sigilDepth.setAttribute("transform", `translate(${depthX.toFixed(1)} ${depthY.toFixed(1)})`);
+    } else {
+      dom.glyph.style.transform = "";
+      dom.sigilDepth.setAttribute("transform", "translate(32 24)");
     }
   }
 
